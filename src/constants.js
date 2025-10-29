@@ -1,6 +1,7 @@
-export const AWS_REGION = process.env.REACT_APP_AWS_REGION;
-export const IDENTITY_POOL = process.env.REACT_APP_COGNITO_IDENTITY_POOL_ID;
-export const IOT_ENDPOINT = process.env.REACT_APP_IOT_ENDPOINT;
+export const AWS_REGION = "ap-south-1";
+export const IDENTITY_POOL = "ap-south-1:fb6c198c-5717-40fa-a52a-4de3759a9038";
+// accept either REACT_APP_IOT_ENDPOINT or older REACT_APP_MQTT_ENDPOINT (fallback)
+export const IOT_ENDPOINT = "a3a6bcyydw1uzn-ats.iot.ap-south-1.amazonaws.com";
 
 
 // Topics you want to auto-(re)subscribe

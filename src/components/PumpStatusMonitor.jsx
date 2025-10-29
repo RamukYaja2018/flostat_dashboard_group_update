@@ -1,9 +1,10 @@
 
 import { useSelector } from "react-redux";
+import BlocksView from './BlocksView';
 
 
 export default function PumpStatusMonitor() {
-  const { status, pumpMessage,disconnectEvents,error } = useSelector(state=> state.websocket)
+  const { status, pumpMessage,disconnectEvents,error, deviceStates } = useSelector(state=> state.websocket)
 
   return (
     <div className="min-h-screen flex flex-col bg-gray-100">
@@ -26,6 +27,7 @@ export default function PumpStatusMonitor() {
 
       {/* Scrollable Content Section */}
       <div className="flex-1 overflow-y-auto px-6 pb-6 mt-4">
+  <BlocksView />
         {disconnectEvents.length > 0 && (
           <div className="mt-8 w-full max-w-2xl grid grid-cols-1 gap-4">
             {disconnectEvents.map((event, index) => (
@@ -45,6 +47,10 @@ export default function PumpStatusMonitor() {
               </div>
             ))}
           </div>
+        )}
+        {/* Debug: show raw device states */}
+        {Object.keys(deviceStates || {}).length > 0 && (
+          <pre className="mt-6 bg-white p-3 rounded">{JSON.stringify(deviceStates, null, 2)}</pre>
         )}
       </div>
     </div>

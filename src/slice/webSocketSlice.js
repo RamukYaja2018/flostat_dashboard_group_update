@@ -5,6 +5,8 @@ const initialState = {
     pumpMessage:"",
     disconnectEvents:[],
     error:null,
+    // deviceStates will hold structured state parsed from incoming MQTT messages
+    deviceStates: {},
 }
 const webSocketSlice = createSlice({
     name:"websocket",
@@ -15,6 +17,9 @@ const webSocketSlice = createSlice({
         },
         setPumpMessage: (state,action)=>{
             state.pumpMessage = action.payload
+        },
+        setDeviceStates: (state, action) => {
+            state.deviceStates = action.payload;
         },
         addDisconnectEvent: (state, action) => {
             state.disconnectEvents.unshift(action.payload);
@@ -30,6 +35,7 @@ const webSocketSlice = createSlice({
 export const {
     setStatus,
     setPumpMessage,
+    setDeviceStates,
     addDisconnectEvent,
     setError,
     resetWebSocket

@@ -7,6 +7,7 @@ import {
   setPumpMessage,
   addDisconnectEvent,
   setError,
+  setDeviceStates,
 } from "../slice/webSocketSlice";
 
 import {
@@ -141,7 +142,16 @@ function wireClientEvents() {
 
   client.on("message", (topic, message) => {
     // Application-specific handling
-    store.dispatch(setPumpMessage(message.toString()));
+    const payload = message.toString();
+    store.dispatch(setPumpMessage(payload));
+    // Try to parse structured JSON device state and store it for UI
+    try {
+      const parsed = JSON.parse(payload);
+      // expected shape example: { blocks: { A: { tanks: [...], valves: [...] }, B: {...} } }
+      store.dispatch(setDeviceStates(parsed));
+    } catch (e) {
+      // ignore non-JSON payloads
+    }
   });
 
   client.on("error", (err) => {
@@ -211,12 +221,21 @@ function scheduleReconnect() {
     // Instead of directly reconnecting, try refreshing credentials first
     const now = Date.now();
     const credsExist = AWS.config.credentials && AWS.config.credentials.accessKeyId;
+    const hasExpireTime = !!(AWS.config.credentials && AWS.config.credentials.expireTime);
     const credsExpiredSoon =
       credsExist &&
-      AWS.config.credentials.expireTime &&
+      hasExpireTime &&
       AWS.config.credentials.expireTime.getTime() - now < 60_000; // less than 1 min left
-    console.warn("schedule: ",credsExpiredSoon,credsExist)
-    console.warn("Expire time: ",AWS.config.credentials.expireTime.getTime() - now )
+    console.warn("schedule: ", credsExpiredSoon, credsExist);
+    if (hasExpireTime) {
+      try {
+        console.warn("Expire time (ms left): ", AWS.config.credentials.expireTime.getTime() - now);
+      } catch (e) {
+        console.warn("Expire time present but getTime failed:", e);
+      }
+    } else {
+      console.warn("Expire time: <missing>");
+    }
     if (!credsExist || credsExpiredSoon) {
       console.warn("🔄 Credentials missing/expiring soon, refreshing before reconnect...");
       credentialRefreshAndReconnect("expire cred");
